@@ -12,4 +12,5 @@ just as strictly.
 
 Codex runs this role in a read-only sandbox. Claude Code does not: a project hook limits your shell
 to one plain read-only command per call, without pipes or redirects. Search with `git grep`. Use Bash only for `git status`, `log`, `rev-parse` and `hash-object` (without
-`-w`) and other commands that only read.
+`-w`), from the repository root and without `git -C`. The hook refuses every other program; open files
+with the Read tool.
