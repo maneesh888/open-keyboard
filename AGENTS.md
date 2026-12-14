@@ -17,7 +17,8 @@ it.
    configured remote, create a session worktree, and initialize its submodules unless the user
    explicitly requests the current checkout. Use
    `OPEN_KEYBOARD_REMOTE` and `OPEN_KEYBOARD_BASE_REF` when set; otherwise base
-   `codex/<session-slug>` on fresh `origin/main`. Put worktrees under
+   `codex/<session-slug>` (Codex) or
+   `claude/<session-slug>` (Claude Code) on fresh `origin/main`. Put worktrees under
    `OPEN_KEYBOARD_WORKTREE_ROOT`, or a sibling `open-keyboard-worktrees` directory when unset. Do
    not fall back to a stale or different base without asking.
 4. **Bound or phase the task.** Record one compact checkpoint with the objective, changed surfaces,

@@ -33,8 +33,9 @@ or skill that `AGENTS.md` routes you to.
 - Start each as a new named agent, never a fork of the current conversation. Give `pr-reviewer`
   only the neutral packet the review skill describes.
 - Codex runs these three in a read-only sandbox. Claude Code does not: they have no edit tools, but
-  their shell can still write, so read-only rests on their instructions. Record `git rev-parse HEAD`
-  and `git status --porcelain` before starting one and compare afterwards. Treat any change you
+  a hook in `.claude/settings.json` limits their shell to read-only commands. It is a command
+  allowlist, not a sandbox, so still record `git rev-parse HEAD` and `git status --porcelain` before
+  starting one and compare afterwards. Treat any change you
   cannot account for as invalidating its result.
 
 ### Model tiers
@@ -52,8 +53,9 @@ means a new agent, never a fork.
 
 ### Records must stay true
 
-- The human authorization route requires evidence text that names "the active Codex task". For an
-  approval given in Claude Code that is not true. Do not record it: keep the pull request draft, tell
-  the owner why, and ask how to proceed. Do not change the wording or the validators to get past it.
+- The human authorization route records approval given "in the active agent task". Record it only
+  for an approval the owner gave in this session for this exact head. While the validators on the
+  pull request's base branch still name a Codex task, keep the pull request draft and ask.
 - The routes in `docs/ADVISORY_REVIEW_WORKFLOW.md` are Codex products. Record one only if it
-  actually ran. Never record a Claude Code review command under a Codex route name.
+  actually ran. A Claude Code review does not stand in for them: never record it under a Codex
+  route name.

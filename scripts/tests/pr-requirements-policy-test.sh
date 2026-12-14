@@ -6,7 +6,7 @@ VALIDATOR="$ROOT/scripts/validate-pr-requirements.sh"
 HEAD_SHA="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 STALE_SHA="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 PR_URL="https://github.com/maneesh888/open-keyboard/pull/123"
-HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active Codex task"
+HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active agent task"
 exact_head_line="$(printf '`%s`' "$HEAD_SHA")"
 
 automatic_body="$(cat <<EOF

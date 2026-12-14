@@ -18,7 +18,7 @@ ruby - "$HEAD_SHA" "$PR_URL" <<'RUBY'
 head_sha = ARGV.fetch(0)
 pr_url = ARGV.fetch(1)
 body = ENV.fetch("PR_BODY")
-human_evidence = "explicit repository-owner approval for this exact head in the active Codex task"
+human_evidence = "explicit repository-owner approval for this exact head in the active agent task"
 
 def fail_evidence(message)
   warn message

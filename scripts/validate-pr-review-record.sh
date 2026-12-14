@@ -41,7 +41,7 @@ unless event_review_path.empty?
   reviews = reviews.reject { |candidate| candidate.is_a?(Hash) && candidate["id"] == event_review["id"] }
   reviews << event_review
 end
-human_evidence = "explicit repository-owner approval for this exact head in the active Codex task"
+human_evidence = "explicit repository-owner approval for this exact head in the active agent task"
 
 def exact_field(body, label)
   prefix = "- #{label}: "

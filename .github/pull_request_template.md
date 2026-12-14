@@ -85,8 +85,8 @@
 <!-- Automatic route: use automatic / not-required / not-required / not-required only when the -->
 <!-- independent reviewer reports 100%, recommends automatic, and verifies every requirement. -->
 <!-- Human route: the root agent may replace these fields only after the repository owner gives -->
-<!-- explicit approval for the current exact head in the active Codex task. A new head expires it. -->
-<!-- Required human evidence value: explicit repository-owner approval for this exact head in the active Codex task -->
+<!-- explicit approval for the current exact head in the active agent task. A new head expires it. -->
+<!-- Required human evidence value: explicit repository-owner approval for this exact head in the active agent task -->
 - Merge authorization route: pending
 - Human approval status: pending
 - Human-approved head: pending

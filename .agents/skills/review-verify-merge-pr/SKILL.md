@@ -211,7 +211,7 @@ Then require exactly one authorization route:
   full SHA in the active task after performing whatever local test and review they judge necessary.
   Only then may the root record `Merge authorization route: human`, `Human approval status:
   approved`, the exact `Human-approved head`, and `Human approval evidence: explicit
-  repository-owner approval for this exact head in the active Codex task`.
+  repository-owner approval for this exact head in the active agent task`.
 
 Human authorization accepts the disclosed evidence risk; it does not relabel an unverified row as
 independently verified and never bypasses failed mandatory checks, live evidence, conflicts,

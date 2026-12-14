@@ -11,7 +11,7 @@ STALE_SHA="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 PR_URL="https://github.com/maneesh888/open-keyboard/pull/123"
 REVIEW_ID=456
 REVIEWS_JSON_FILE="$FIXTURE/reviews.json"
-HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active Codex task"
+HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active agent task"
 
 automatic_pr_body="$(cat <<EOF
 - Requirement count: 2
