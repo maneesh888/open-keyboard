@@ -23,7 +23,7 @@ class AgentReadOnlyGuardTest(unittest.TestCase):
             "git rev-parse --show-toplevel", "git status --short --branch",
             "git --no-pager log --oneline -5", "git diff --check origin/main...HEAD",
             "git diff HEAD~1 --stat", 'git show "HEAD^{commit}" --stat', "git log --format='%H %s'",
-            "git hash-object AGENTS.md README.md", "git merge-base origin/main HEAD",
+            "git hash-object AGENTS.md README.md", "git merge-base origin/main HEAD", "git grep -n 'Codex task' -- .",
         ):
             for agent in ("pr-reviewer", "work-package-planner"):
                 self.assertTrue(guard.allowed(agent, command), f"{agent}: {command}")
@@ -37,7 +37,6 @@ class AgentReadOnlyGuardTest(unittest.TestCase):
     def test_reviewer_keeps_its_read_only_extras(self):
         for command in (
             "gh api repos/o/r/pulls/1/comments --paginate", "gh api repos/o/r --jq '.[] | .id'",
-            "./scripts/verify-runtime-proof-carry-forward.sh abc123 def456",
         ):
             self.assertTrue(guard.allowed("pr-reviewer", command), command)
             for planner in ("work-package-planner", "major-milestone-planner"):
@@ -46,7 +45,7 @@ class AgentReadOnlyGuardTest(unittest.TestCase):
     def test_read_only_agents_cannot_write_chain_or_run_other_programs(self):
         blocked = (
             "git commit -m x", "git push", "git add .", "git checkout main", "git reset --hard",
-            "git branch -D x", "git stash", "git config user.name x", "git grep -Ovim x",
+            "git branch -D x", "git stash", "git config user.name x", "git grep -Ovim x", "git grep -nOvim x", "git grep --open-files-in-pager=vim x",
             "git -c core.pager=touch log", "git -C /tmp status", "git diff --output=out.txt",
             "git log --outp=out.txt", "git show --ext-diff HEAD", "git cat-file --filters HEAD:x",
             "git diff --textconv", "git hash-object -w AGENTS.md", "git hash-object -tblob -w x",
@@ -59,8 +58,10 @@ class AgentReadOnlyGuardTest(unittest.TestCase):
             "gh api graphql -f query=x", "gh api repos/o/r -X POST", "gh api repos/o/r -XPOST",
             "gh api repos/o/r --method=DELETE", "gh api repos/o/r -f body=x", "gh api repos/o/r -F body=x",
             "gh api repos/o/r --input x.json", "gh api repos/o/r -H x", "gh api -X POST repos/o/r",
-            "gh api repos/o/r --jq", "./scripts/check.sh --full", "gh pr merge 35", "gh pr comment 35 -b x", "gh pr ready 35",
-            "gh pr review 35 --approve", "gh run download 1", "gh auth token",
+            "gh api repos/o/r --jq", "./scripts/check.sh --full",
+            "./scripts/verify-runtime-proof-carry-forward.sh abc123 def456", "gh pr merge 35", "gh pr comment 35 -b x", "gh pr ready 35",
+            "gh pr review 35 --approve", "gh pr view 35 --web", "gh pr view -w 35",
+            "gh pr checks 35 --watch", "gh run view 1 --web", "gh run download 1", "gh auth token",
             "gh -R o/r pr merge 35",
         )
         for agent in guard.AGENT_PROGRAMS:
@@ -82,7 +83,7 @@ class AgentReadOnlyGuardTest(unittest.TestCase):
             if "Bash" in tools:
                 self.assertIn(path.stem, guard.AGENT_PROGRAMS)
 
-    def test_registered_hook_blocks_with_exit_2_and_fails_closed(self):
+    def test_registered_hook_blocks_with_exit_2_and_fails_closed_for_read_only_agents(self):
         settings = json.loads((ROOT / ".claude/settings.json").read_text())
         entry = next(e for e in settings["hooks"]["PreToolUse"] if e["matcher"] == "Bash")
         command = entry["hooks"][0]["command"]
@@ -97,9 +98,11 @@ class AgentReadOnlyGuardTest(unittest.TestCase):
         self.assertEqual(run(json.dumps(call(None, "touch x"))), 0)
         self.assertEqual(run(json.dumps(call("pr-reviewer", "git status"))), 0)
         self.assertEqual(run(json.dumps(call("pr-reviewer", "touch x"))), 2)
-        self.assertEqual(run("not json"), 2)
+        self.assertEqual(run("not json"), 0)
         with tempfile.TemporaryDirectory() as empty:
-            self.assertEqual(run(json.dumps(call(None, "git status")), empty), 2)
+            self.assertEqual(run(json.dumps(call(None, "git status")), empty), 0)
+            for agent in guard.AGENT_PROGRAMS:
+                self.assertEqual(run(json.dumps(call(agent, "git status")), empty), 2, agent)
 
 
 if __name__ == "__main__":

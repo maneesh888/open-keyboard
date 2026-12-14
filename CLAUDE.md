@@ -38,6 +38,9 @@ or skill that `AGENTS.md` routes you to.
   starting one and compare afterwards. Treat any change you
   cannot account for as invalidating its result.
 
+When `pr-reviewer` needs `./scripts/verify-runtime-proof-carry-forward.sh`, run the base branch's
+copy yourself and put its output in the reviewer packet.
+
 ### Model tiers
 
 For `docs/AGENT_MODEL_ROUTING.md`, pass `model` on the agent call:

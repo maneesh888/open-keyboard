@@ -10,8 +10,7 @@ cannot read that file, stop and say so; do not review from memory. Every rule th
 `AGENTS.md` that names Codex applies to you just as strictly.
 
 Codex runs this role in a read-only sandbox. Claude Code does not: a project hook limits your shell
-to one plain read-only command per call, without pipes or redirects. Search with Grep and Glob. Use Bash only for commands that read: `git status`, `diff`, `show`, `log`,
-`rev-parse`, `merge-base`, `ls-tree` and `hash-object` (without `-w`); `gh pr view`, `diff` and
-`checks`; `gh run view`; `gh api` GET requests; and repository verifiers that only read, such as
-`./scripts/verify-runtime-proof-carry-forward.sh`. Never redirect output into a file, run a build or
-test, install anything, or operate a Simulator or physical device.
+to one plain read-only `git` or `gh` command per call, without pipes or redirects. Search with
+`git grep`. You cannot run repository scripts, including
+`./scripts/verify-runtime-proof-carry-forward.sh`: the root runs it from the base branch's copy and
+gives you the output. Without that output, leave the carry-forward row UNVERIFIED.

@@ -6,17 +6,18 @@ command allowlist, not an operating-system sandbox.
 """
 
 import json
+import re
 import sys
 
 # Programs each read-only agent may run.
 AGENT_PROGRAMS = {
-    "pr-reviewer": ("git", "gh", "./scripts/verify-runtime-proof-carry-forward.sh"),
+    "pr-reviewer": ("git", "gh"),
     "work-package-planner": ("git",),
     "major-milestone-planner": ("git",),
 }
 
 GIT_SUBCOMMANDS = {
-    "blame", "cat-file", "diff", "hash-object", "log", "ls-files", "ls-tree", "merge-base",
+    "blame", "cat-file", "diff", "grep", "hash-object", "log", "ls-files", "ls-tree", "merge-base",
     "rev-list", "rev-parse", "show", "status",
 }
 GH_SUBCOMMANDS = {
@@ -26,6 +27,8 @@ GH_SUBCOMMANDS = {
 # `gh api` stays a GET only while no field, method, header or input option is present.
 GH_API_SWITCHES = {"--paginate", "--slurp"}
 GH_API_VALUE_OPTIONS = {"--jq", "-q"}
+# gh options that start a browser or never return.
+WAITING_GH_OPTION = re.compile(r"--(?:web|watch)(?:=|$)|-[^-]*w")
 # Git options that write a file or start another program. Git accepts abbreviated long options.
 UNSAFE_GIT_OPTIONS = (
     "--exec", "--ext-diff", "--filters", "--open-files-in-pager", "--output", "--textconv",
@@ -85,15 +88,19 @@ def allowed(agent, command):
     if argv[0] == "gh":
         if argv[1:2] == ["api"]:
             return gh_api_get(argv[2:])
-        return tuple(argv[1:3]) in GH_SUBCOMMANDS
-    if argv[0] != "git":
-        return True
+        return tuple(argv[1:3]) in GH_SUBCOMMANDS and not any(
+            WAITING_GH_OPTION.match(arg) for arg in argv[3:]
+        )
     rest = argv[2:] if argv[1:2] == ["--no-pager"] else argv[1:]
     if not rest or rest[0] not in GIT_SUBCOMMANDS:
         return False
     subcommand, args = rest[0], rest[1:]
     if subcommand == "hash-object" and any(
         arg.startswith("-") and not arg.startswith("--") and "w" in arg for arg in args
+    ):
+        return False
+    if subcommand == "grep" and any(
+        arg.startswith("-") and not arg.startswith("--") and "O" in arg for arg in args
     ):
         return False
     for arg in args:
