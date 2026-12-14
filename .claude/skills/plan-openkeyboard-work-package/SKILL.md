@@ -1,0 +1,1 @@
+../../../.agents/skills/plan-openkeyboard-work-package/SKILL.md

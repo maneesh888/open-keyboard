@@ -1,0 +1,1 @@
+../../../.agents/skills/audit-openkeyboard-ui/SKILL.md

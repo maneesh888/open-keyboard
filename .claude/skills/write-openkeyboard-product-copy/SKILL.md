@@ -1,0 +1,1 @@
+../../../.agents/skills/write-openkeyboard-product-copy/SKILL.md
