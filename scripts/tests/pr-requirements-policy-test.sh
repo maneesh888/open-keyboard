@@ -7,6 +7,7 @@ HEAD_SHA="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 STALE_SHA="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 PR_URL="https://github.com/maneesh888/open-keyboard/pull/123"
 HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active agent task"
+LEGACY_HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active Codex task"
 exact_head_line="$(printf '`%s`' "$HEAD_SHA")"
 
 automatic_body="$(cat <<EOF
@@ -97,6 +98,7 @@ expect_rejected() {
 
 run_validator "$automatic_body"
 run_validator "$human_body"
+run_validator "${human_body/Human approval evidence: $HUMAN_EVIDENCE/Human approval evidence: $LEGACY_HUMAN_EVIDENCE}"
 
 expect_rejected "an unverified automatic-route table row" "${automatic_body/| R2 | Parser behavior | Cards parse | Deterministic test | test name | VERIFIED |/| R2 | Parser behavior | Cards parse | Deterministic test | no result | UNVERIFIED |}"
 expect_rejected "pending evidence marked verified" "${automatic_body/| R2 | Parser behavior | Cards parse | Deterministic test | test name | VERIFIED |/| R2 | Parser behavior | Cards parse | Deterministic test | pending | VERIFIED |}"
@@ -113,6 +115,7 @@ expect_rejected "automatic authorization that claims human approval" "${automati
 expect_rejected "human authorization without explicit approval" "${human_body/Human approval status: approved/Human approval status: pending}"
 expect_rejected "human authorization for a stale head" "${human_body/Human-approved head: $HEAD_SHA/Human-approved head: $STALE_SHA}"
 expect_rejected "human authorization without the exact owner evidence phrase" "${human_body/Human approval evidence: $HUMAN_EVIDENCE/Human approval evidence: someone approved}"
+expect_rejected "human authorization naming another agent task" "${human_body/Human approval evidence: $HUMAN_EVIDENCE/Human approval evidence: ${HUMAN_EVIDENCE/agent task/other task}}"
 expect_rejected "a human route paired with a 100% reviewer" "${human_body/Reviewer confidence: below 100%/Reviewer confidence: 100%}"
 expect_rejected "duplicate requirement count fields" "$automatic_body
 - Requirement count: 2"

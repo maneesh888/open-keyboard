@@ -18,7 +18,12 @@ ruby - "$HEAD_SHA" "$PR_URL" <<'RUBY'
 head_sha = ARGV.fetch(0)
 pr_url = ARGV.fetch(1)
 body = ENV.fetch("PR_BODY")
-human_evidence = "explicit repository-owner approval for this exact head in the active agent task"
+# Accept the pre-existing Codex wording so open Codex pull requests stay valid; both name an owner
+# approval for this exact head and nothing else is accepted.
+human_evidence = [
+  "explicit repository-owner approval for this exact head in the active agent task",
+  "explicit repository-owner approval for this exact head in the active Codex task"
+]
 
 def fail_evidence(message)
   warn message
@@ -117,7 +122,7 @@ when "human"
   fail_evidence("Human approval status must be 'approved'.") unless human_status == "approved"
   fail_evidence("Human approval is stale or not bound to the pull-request head.") unless human_head == head_sha
   fail_evidence("Human approval evidence must record explicit repository-owner authorization for this exact head.") unless
-    human_approval_evidence == human_evidence
+    human_evidence.include?(human_approval_evidence)
 else
   fail_evidence("Merge authorization route must be 'automatic' or 'human'.")
 end

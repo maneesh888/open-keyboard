@@ -41,7 +41,12 @@ unless event_review_path.empty?
   reviews = reviews.reject { |candidate| candidate.is_a?(Hash) && candidate["id"] == event_review["id"] }
   reviews << event_review
 end
-human_evidence = "explicit repository-owner approval for this exact head in the active agent task"
+# Accept the pre-existing Codex wording so open Codex pull requests stay valid; both name an owner
+# approval for this exact head and nothing else is accepted.
+human_evidence = [
+  "explicit repository-owner approval for this exact head in the active agent task",
+  "explicit repository-owner approval for this exact head in the active Codex task"
+]
 
 def exact_field(body, label)
   prefix = "- #{label}: "
@@ -181,7 +186,7 @@ else
   fail_review("Reviewer uncertainty requires the human authorization route.") unless authorization_route == "human"
   fail_review("Human approval status must be 'approved'.") unless human_status == "approved"
   fail_review("Human approval is stale or not bound to the current head.") unless human_head == head_sha
-  fail_review("Human approval evidence is missing or not exact-head owner authorization.") unless human_approval_evidence == human_evidence
+  fail_review("Human approval evidence is missing or not exact-head owner authorization.") unless human_evidence.include?(human_approval_evidence)
 end
 
 latest_by_reviewer = reviews
