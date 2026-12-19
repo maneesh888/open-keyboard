@@ -85,6 +85,7 @@ run_script_policy_tests() {
   "$ROOT/scripts/tests/simulator-credential-bootstrap-policy-test.sh"
   "$ROOT/scripts/tests/universal-ai-connector-policy-test.sh"
   "$ROOT/scripts/tests/live-impact-test.sh"
+  python3 -I -B "$ROOT/scripts/tests/agent-read-only-guard-test.py"
   python3 -I "$ROOT/scripts/tests/verification-scope-test.py"
   python3 -I "$ROOT/scripts/tests/advisory-review-record-test.py"
   python3 -I "$ROOT/scripts/tests/committed-whitespace-test.py"

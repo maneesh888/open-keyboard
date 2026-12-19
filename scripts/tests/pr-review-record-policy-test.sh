@@ -11,7 +11,8 @@ STALE_SHA="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 PR_URL="https://github.com/maneesh888/open-keyboard/pull/123"
 REVIEW_ID=456
 REVIEWS_JSON_FILE="$FIXTURE/reviews.json"
-HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active Codex task"
+HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active agent task"
+LEGACY_HUMAN_EVIDENCE="explicit repository-owner approval for this exact head in the active Codex task"
 
 automatic_pr_body="$(cat <<EOF
 - Requirement count: 2
@@ -142,6 +143,7 @@ run_validator "$automatic_pr_body" "$revalidation_review_file"
 
 write_reviews "$HEAD_SHA" COMMENTED "$human_review_body"
 run_validator "$human_pr_body"
+run_validator "${human_pr_body/Human approval evidence: $HUMAN_EVIDENCE/Human approval evidence: $LEGACY_HUMAN_EVIDENCE}"
 
 write_reviews "$STALE_SHA" COMMENTED "$automatic_review_body"
 expect_rejected "a stale independent review" "$automatic_pr_body"
@@ -168,6 +170,7 @@ expect_rejected "reviewer uncertainty on the automatic route" "$automatic_pr_bod
 expect_rejected "a weakened blocker summary" "${human_pr_body/Blocking findings: R2 lacks independently inspectable proof/Blocking findings: minor concern}"
 expect_rejected "human authorization without explicit approval" "${human_pr_body/Human approval status: approved/Human approval status: pending}"
 expect_rejected "human authorization for a stale head" "${human_pr_body/Human-approved head: $HEAD_SHA/Human-approved head: $STALE_SHA}"
+expect_rejected "human authorization naming another agent task" "${human_pr_body/Human approval evidence: $HUMAN_EVIDENCE/Human approval evidence: ${HUMAN_EVIDENCE/agent task/other task}}"
 expect_rejected "human authorization without exact owner evidence" "${human_pr_body/Human approval evidence: $HUMAN_EVIDENCE/Human approval evidence: someone approved}"
 write_reviews "$HEAD_SHA" COMMENTED "${human_review_body/Merge recommendation: human-review-required/Merge recommendation: automatic}"
 expect_rejected "an automatic recommendation with an unverified requirement" "$human_pr_body"

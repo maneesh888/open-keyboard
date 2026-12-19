@@ -1,0 +1,1 @@
+../../../.agents/skills/plan-openkeyboard-major-milestone/SKILL.md
